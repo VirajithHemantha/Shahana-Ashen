@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Icon from "./Icon";
 import { coupleNames, wedding } from "@/lib/wedding";
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -48,14 +47,9 @@ export default function CalendarButton() {
 
   return (
     <div className="cal" ref={ref}>
-      <button type="button" className="cal-btn" aria-haspopup="menu" aria-expanded={open} aria-controls="calMenu"
+      <button type="button" className="btn btn--gold" aria-haspopup="menu" aria-expanded={open} aria-controls="calMenu"
         onClick={() => setOpen((o) => !o)}>
-        <span className="cal-ic"><Icon name="calendarPlus" size={18} stroke={1.6} /></span>
-        <span className="cal-text">
-          <span className="cal-title">Save Our Date</span>
-          <span className="cal-sub">Add the engagement to your calendar</span>
-        </span>
-        <span className="cal-chev"><Icon name="chevron" size={16} stroke={1.6} /></span>
+        Add to my calendar
       </button>
       <div className="cal-menu" id="calMenu" role="menu" hidden={!open} onClick={() => setOpen(false)}>
         <a role="menuitem" href={google} target="_blank" rel="noopener noreferrer">Google Calendar</a>

@@ -1,4 +1,15 @@
 .page {
+  --sage: #A98BCB;
+  --sage-deep: #8A68B0;
+  --olive: #5E3F7C;
+  --ink: #3A2D49;
+  --muted: #76698A;
+  --paper: #FDFAFE;
+  --bg: #F5EFF7;
+  --field: #F8F2FA;
+  --f-script: var(--font-script), cursive;
+  font-family: var(--font-body), Georgia, serif;
+  color: var(--ink);
   min-height: 100vh;
   padding: 2.5rem 1rem 4rem;
   background: var(--bg);

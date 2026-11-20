@@ -1,9 +1,9 @@
 // All invitation content lives here: edit this file to customise the site.
 
 export const wedding = {
-  partner1: "Zeinab",
-  partner2: "Ranil",
-  monogram: ["Z", "R"] as const,
+  partner1: "Dilini",
+  partner2: "Chamara",
+  monogram: ["D", "C"] as const,
 
   // Public address of the site, used for guest links and link previews.
   // Leave empty to use whatever domain the admin page is opened on.
@@ -17,8 +17,8 @@ export const wedding = {
 
   parents: [
     // Entries left empty are hidden on the site
-    { label: "Parent of Zeinab", names: "Gangani Nadeeka" },
-    { label: "Parent of Ranil", names: "Jennifer" },
+    { label: "Parents of the bride", names: "Mr. & Mrs. Nimal Jayasinghe" },
+    { label: "Parents of the groom", names: "Mr. & Mrs. Ananda Wickramasinghe" },
   ],
 
   venue: {
@@ -28,11 +28,19 @@ export const wedding = {
     mapQuery: "Green Court, Homagama, Sri Lanka",
   },
 
-  // Order of the day, shown as cards in the Details section
+  // Written on the letter that rises out of the envelope
+  letter:
+    "With joyful hearts we are taking the next step of our story, and we would love to share it with the people we hold closest. Please join us for a morning of blessings, rings and celebration.",
+
+  // Shown under the flip calendar
+  dateDay: "Friday, 11 December 2026",
+  dateNote: "we welcome you from nine in the morning",
+
+  // Order of the day, shown as a timeline. Leave time empty for "to follow".
   events: [
-    { title: "Arrival & Welcome", time: "9:00 AM", icon: "pin", note: "Green Court, Homagama" },
-    { title: "Engagement Ceremony", time: "To follow", icon: "rings", note: "The exchange of rings" },
-    { title: "Celebration", time: "To follow", icon: "heart", note: "Celebrate with us" },
+    { time: "9:00", period: "AM", title: "Welcome", note: "Arrival and greetings at Green Court" },
+    { time: "", period: "", title: "Ceremony", note: "The exchange of rings" },
+    { time: "", period: "", title: "Celebration", note: "Lunch, laughter and photographs together" },
   ],
 
   // Add phone numbers like { label: "Zeinab · 07X XXX XXXX", href: "tel:07XXXXXXXX", whatsapp: false }
@@ -51,6 +59,18 @@ export const wedding = {
       { name: "White", hex: "#FFFFFF" },
     ],
   },
+
+  // Short notes shown as paper cards. Remove an entry to hide it.
+  wishes: [
+    { title: "Be on time", text: "The ceremony begins in the morning, so please arrive a little early and settle in." },
+  ],
+
+  // Questions & answers. Remove an entry to hide it.
+  faq: [
+    { q: "What time should I arrive?", a: "We welcome guests from 9:00 AM, and the ceremony follows shortly after." },
+    { q: "Where is the venue?", a: "Green Court, Homagama. Use the Get directions button above to open it in Maps." },
+    { q: "Can I bring someone with me?", a: "Please include everyone coming with you in the guest count when you reply." },
+  ],
 
   maxGuests: 6,
 

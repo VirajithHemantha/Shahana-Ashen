@@ -1,50 +1,37 @@
 "use client";
 
+// Velvet Ruby: an invitation template. Glitter falls, the velvet curtain opens,
+// and the couple dance; then a letter rises from a lace envelope.
+
 import { useCallback, useEffect, useRef, useState } from "react";
-import Icon, { type IconName } from "./Icon";
+import { preload } from "react-dom";
+import Icon from "./Icon";
+import FlipCalendar from "./FlipCalendar";
 import Countdown from "./Countdown";
-import CalendarButton from "./CalendarButton";
+import Sparkles from "./Sparkles";
 import RsvpForm from "./RsvpForm";
 import { coupleNames, mapsEmbed, mapsLink, wedding } from "@/lib/wedding";
 
-type Phase = "closed" | "opening" | "gone" | "removed";
+type Stage = "wall" | "playing" | "names";
 
-const sections = ["hero", "events", "venue", "rsvp", "footer"];
-
-const topNav = [
-  { id: "hero", label: "Home" },
-  { id: "events", label: "Details" },
-  { id: "rsvp", label: "RSVP" },
-  { id: "venue", label: "Location" },
-];
-
-const bottomNav: { id: string; label: string; icon: IconName }[] = [
-  { id: "hero", label: "Home", icon: "home" },
-  { id: "events", label: "Details", icon: "calendar" },
-  { id: "rsvp", label: "RSVP", icon: "mail" },
-  { id: "venue", label: "Location", icon: "pin" },
-  { id: "footer", label: "Contact", icon: "phone" },
-];
-
-const tiles: { href: string; icon: IconName; pre: string; title: string; sub?: string; accent?: boolean }[] = [
-  { href: "#events", icon: "calendar", pre: "The", title: "Details", sub: "How the day unfolds" },
-  { href: "#venue", icon: "pin", pre: "The", title: "Location", sub: "How to find us" },
-  { href: "#rsvp", icon: "mail", pre: "Kindly", title: "Rsvp", accent: true },
-  { href: "#footer", icon: "clock", pre: "The", title: "Day", sub: "Save the date" },
-];
+// Second of the intro film when the curtain starts to part and the names appear
+const NAMES_AT = 2.6;
 
 const parents = wedding.parents.filter((p) => p.names.trim());
 
-function Monogram({ className }: { className?: string }) {
-  const [a, b] = wedding.monogram;
-  return <span className={className}>{a}<span className="amp">&amp;</span>{b}</span>;
-}
-
 export default function Invitation({ guest = "" }: { guest?: string }) {
-  const [phase, setPhase] = useState<Phase>("closed");
-  const [active, setActive] = useState("hero");
+  // Fetch the first frame of the intro before anything else so the glitter shows at once
+  preload("/media/intro-first.webp", { as: "image", fetchPriority: "high" });
+
+  const [stage, setStage] = useState<Stage>("wall");
+  const [ended, setEnded] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [swatch, setSwatch] = useState<number | null>(null);
+  const film = useRef<HTMLVideoElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
+  const env = useRef<HTMLDivElement>(null);
+  const eve = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
 
   const playMusic = useCallback(() => {
     const el = audio.current;
@@ -60,296 +47,299 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
     else { el.pause(); setPlaying(false); }
   }
 
-  function openInvite() {
-    if (phase !== "closed") return;
-    playMusic(); // tapping the seal counts as the user gesture browsers require for audio
-    setPhase("opening");
-    setTimeout(() => setPhase("gone"), 2200);
-    setTimeout(() => setPhase("removed"), 3200);
+  const showNames = useCallback(() => setStage("names"), []);
+
+  // If the film can't play, jump to its last frame and show the names
+  const stillEnd = useCallback(() => {
+    film.current?.pause();
+    setEnded(true);
+    showNames();
+  }, [showNames]);
+
+  function open() {
+    if (stage !== "wall") return;
+    playMusic(); // the tap is the gesture browsers need before playing audio
+    try { navigator.vibrate?.([20, 30, 40]); } catch { /* not supported */ }
+    setStage("playing");
+    const v = film.current;
+    if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) { stillEnd(); return; }
+    v.currentTime = 0;
+    v.play().catch(stillEnd);
+    // the film never got going (slow network, power saving): don't keep the guest waiting
+    timers.current.push(window.setTimeout(() => { if (v.currentTime < 0.3) stillEnd(); }, 8000));
   }
 
-  // Lock scrolling behind the envelope; #open skips it (handy while editing)
+  // Lock scrolling until the names appear; #open skips the intro (handy while editing)
   useEffect(() => {
-    if (location.hash === "#open") { setPhase("removed"); return; }
-    document.body.classList.add("locked");
-    return () => document.body.classList.remove("locked");
+    const t = timers.current;
+    if (location.hash === "#open") { setStage("names"); setEnded(true); return; }
+    document.documentElement.classList.add("is-intro");
+    return () => { t.forEach(clearTimeout); document.documentElement.classList.remove("is-intro"); };
   }, []);
 
-  const introDone = phase === "gone" || phase === "removed";
-
+  const named = stage === "names";
   useEffect(() => {
-    if (introDone) document.body.classList.remove("locked");
-  }, [introDone]);
+    if (named) document.documentElement.classList.remove("is-intro");
+  }, [named]);
 
-  // Reveal-on-scroll starts once the envelope is out of the way
+  // Reveal on scroll, and the letter rises once the envelope is in view
   useEffect(() => {
-    if (!introDone) return;
-    const els = document.querySelectorAll(".reveal, .reveal-scale");
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [introDone]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      let current = "hero";
-      for (const id of sections) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) current = id;
-      }
-      setActive(current);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+    // A script heading starts fully clipped, which the observer treats as invisible,
+    // so headings are revealed when their section comes into view instead
+    const heads = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.querySelectorAll(":scope > .t.rv").forEach((t) => t.classList.add("is-in"));
+        heads.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -15% 0px" });
+    document.querySelectorAll(".rv").forEach((el) => {
+      if (el.classList.contains("t")) { if (el.parentElement) heads.observe(el.parentElement); }
+      else io.observe(el);
+    });
+    const envIo = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { e.target.classList.add("is-in"); envIo.disconnect(); }
+    }, { threshold: 0.45 });
+    if (env.current) envIo.observe(env.current);
+    return () => { io.disconnect(); heads.disconnect(); envIo.disconnect(); };
   }, []);
 
-  const introClass = [phase !== "closed" && "opening", introDone && "gone"].filter(Boolean).join(" ");
+  // Timeline lights up as it scrolls past
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      const vh = window.innerHeight;
+      const list = eve.current;
+      if (list) {
+        const r = list.getBoundingClientRect();
+        const mark = vh * 0.62;
+        list.style.setProperty("--pl", String(Math.max(0, Math.min(1, (mark - r.top) / r.height))));
+        list.querySelectorAll("li").forEach((li) => {
+          li.classList.toggle("is-lit", li.getBoundingClientRect().top < mark);
+        });
+      }
+    };
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const introClass = ["intro",
+    stage !== "wall" && "is-go",
+    named && "is-names",
+    ended && "is-still",
+  ].filter(Boolean).join(" ");
+
+  const colors = wedding.dressCode.colors;
 
   return (
     <>
-      {/* ============ ENVELOPE INTRO ============ */}
-      {phase !== "removed" && (
-        <div id="intro" className={introClass} role="dialog" aria-label="Tap the wax seal to open your invitation">
-          <div className="intro-vignette" aria-hidden="true" />
-          <div className="intro-top">
-            <p className="intro-kicker">You are invited</p>
-            <p className="intro-names">{coupleNames}</p>
-          </div>
-          <div className="envelope">
-            <img src="/assets/envelope-closed.webp" alt="" className="env-img env-closed" draggable={false} fetchPriority="high" />
-            <img src="/assets/envelope-open.webp" alt="" className="env-img env-open" draggable={false} />
-            <span className="env-guest" aria-hidden="true">{guest || "Our Dear Guest"}</span>
-            <span className="env-date" aria-hidden="true">{wedding.dateShort}</span>
-            <Monogram className="env-mono monogram" />
-            <button type="button" className="env-seal" onClick={openInvite}
-              aria-label={`Open invitation - tap the wax seal, ${wedding.partner1} and ${wedding.partner2}`}>
-              <span className="seal-halo" aria-hidden="true" />
-            </button>
-          </div>
-          <p className="intro-hint">Tap the seal to open</p>
+      {/* ============ 0 · Glitter wall, velvet curtain, the couple ============ */}
+      <header className={introClass} onClick={open}
+        role={stage === "wall" ? "button" : undefined} tabIndex={stage === "wall" ? 0 : undefined}
+        onKeyDown={(e) => { if (stage === "wall" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } }}
+        aria-label={stage === "wall" ? `A wall of ruby glitter. Tap to open the invitation from ${wedding.partner1} and ${wedding.partner2}` : undefined}>
+        <img className="intro__blur" src="/media/intro-first.webp" alt="" aria-hidden="true" fetchPriority="high" />
+        <div className="intro__box">
+          <video ref={film} className="intro__v" src="/media/intro.mp4" poster="/media/intro-first.webp"
+            muted playsInline preload="auto" disablePictureInPicture
+            aria-label={`Ruby glitter falls away, the velvet curtain opens and ${wedding.partner1} and ${wedding.partner2} dance in a beam of light`}
+            onTimeUpdate={(e) => { if (e.currentTarget.currentTime >= NAMES_AT) showNames(); }}
+            onEnded={() => { setEnded(true); showNames(); }}
+            onError={() => { if (stage !== "wall") stillEnd(); }} />
+          <img className="intro__last" src="/media/intro-last.webp" loading="lazy" alt="" aria-hidden="true" />
         </div>
-      )}
+        <div className="intro__shade" aria-hidden="true" />
+        <div className="intro__veil" aria-hidden="true" />
+        <Sparkles active={stage === "wall"} />
+        <div className="intro__frame" aria-hidden="true" />
 
-      <main id="main">
-        {/* ============ HEADER ============ */}
-        <header className="site-header">
-          <a href="#hero" className="logo" aria-label={`${wedding.partner1} and ${wedding.partner2}`}>
-            {wedding.monogram[0]}<span className="amp">&amp;</span>{wedding.monogram[1]}
-          </a>
-          <nav className="top-nav">
-            {topNav.map((n) => (
-              <a key={n.id} href={`#${n.id}`} className={active === n.id ? "active" : ""}>{n.label}</a>
-            ))}
-          </nav>
-          <span aria-hidden="true" />
-        </header>
+        <div className="intro__top" aria-hidden={stage !== "wall"}>
+          <p className="intro__for">{guest ? `${guest}, your invitation is under the glitter` : "An invitation is hiding under the glitter"}</p>
+          <span className="intro__mono"><span>{wedding.monogram[0]}</span><i>&amp;</i><span>{wedding.monogram[1]}</span></span>
+        </div>
+        <div className="intro__hint" aria-hidden={stage !== "wall"}>
+          <span className="intro__tap" aria-hidden="true" />
+          <p className="intro__touch">Touch the glitter</p>
+          <p className="intro__or">and watch it fall away</p>
+        </div>
 
-        {/* ============ HERO ============ */}
-        <section id="hero" className="wrap hero">
-          <div className="hero-grid">
-            <div className="hero-text reveal">
-              <span className="kicker">Together with their families</span>
-              <h1 className="hero-names">
-                <span className="big">{wedding.partner1}</span>
-                <span className="and">and</span>
-                <span className="big">{wedding.partner2}</span>
-              </h1>
-              <p className="hero-sub">Invite you to their {wedding.eventName.toLowerCase()}</p>
-              <div className="divider" aria-hidden="true"><span /><i /><span /></div>
-              {parents.length > 0 && (
-                <div className="parents">
-                  {parents.map((p) => (
-                    <div className="parent" key={p.label}>
-                      <span className="p-label">{p.label}</span>
-                      <span className="p-names">{p.names}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {guest && (
-                <div className="guest-note">
-                  <span className="gn-line">We cordially invite</span>
-                  <span className="gn-name">{guest}</span>
-                  <span className="gn-line">to celebrate our special day with us.</span>
-                </div>
-              )}
-              <a href="#rsvp" className="btn">You&apos;re invited <Icon name="arrow" size={16} stroke={1.6} /></a>
-              <a href="#events" className="scroll-cue">Scroll<span><Icon name="chevron" size={16} stroke={1.6} /></span></a>
-            </div>
+        <div className="hero" aria-live="polite">
+          <p className="hero__tog">{guest ? `Dear ${guest},` : "Together with their families"}</p>
+          <h1 className="hero__names">
+            <span className="hero__n hero__n--1">{wedding.partner1}</span>
+            <span className="hero__amp">&amp;</span>
+            <span className="hero__n hero__n--2">{wedding.partner2}</span>
+          </h1>
+          <p className="hero__inv">invite you to celebrate their {wedding.eventName.toLowerCase()}</p>
+        </div>
+        <div className="hero__foot">
+          <p className="hero__date">{wedding.dateShort.replace(/\s*\.\s*/g, " ")}</p>
+          <p className="hero__place">{wedding.venue.name}, {wedding.venue.area}</p>
+          <span className="hero__cue" aria-hidden="true" />
+        </div>
+      </header>
 
-            <div className="hero-visual">
-              <div className="hero-card-wrap">
-                <img src="/assets/sprig.webp" alt="" aria-hidden="true" className="hero-sprig" />
-                <img src="/assets/wax-seal.webp" alt="" aria-hidden="true" className="hero-seal" />
-                <div className="hero-portrait reveal-scale">
-                  <div className="hero-stage">
-                    <img src="/assets/couple.webp" alt={`Illustration of ${wedding.partner1} and ${wedding.partner2}`} className="hero-couple" />
-                    <span className="hero-badge">{wedding.dateShort}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="explore reveal">
-            <div className="explore-head">
-              <span className="script-label">explore</span>
-              <h2>Our Celebration</h2>
-            </div>
-            <div className="tiles">
-              {tiles.map((t) => (
-                <a key={t.title} href={t.href} className={`tile reveal${t.accent ? " tile-accent" : ""}`}>
-                  <span className="tile-icon"><Icon name={t.icon} size={24} stroke={1.4} /></span>
-                  <span className="tile-pre">{t.pre}</span>
-                  <span className="tile-title">{t.title}</span>
-                  {t.sub && <span className="tile-sub">{t.sub}</span>}
-                </a>
-              ))}
+      <main id="page">
+        {/* ============ 1 · Letter rising from the envelope ============ */}
+        <section className="sec s-silk letter" id="letter">
+          <div className="wrap">
+            <div className="env" ref={env}>
+              <div className="env__back" />
+              <article className="note">
+                <h2>{guest ? `Dear ${guest}` : "Dear family and friends"}</h2>
+                <p className="letter__txt">{wedding.letter}</p>
+                {parents.map((p) => (
+                  <p className="letter__fam" key={p.label}><b>{p.label}</b>{p.names}</p>
+                ))}
+                <p className="letter__sig">{coupleNames}</p>
+              </article>
+              <div className="env__front" />
             </div>
           </div>
         </section>
 
-        {/* ============ COUNTDOWN ============ */}
-        <section id="countdown" className="countdown">
-          <img src="/assets/band-sprig.webp" alt="" aria-hidden="true" className="band-sprig left" />
-          <img src="/assets/band-sprig.webp" alt="" aria-hidden="true" className="band-sprig right" />
-          <div className="band">
-            <img src="/assets/torn-band.webp" alt="" aria-hidden="true" className="torn" />
-            <div className="band-inner reveal">
-              <div className="band-script">We&apos;re getting</div>
-              <h2 className="band-title">Engaged</h2>
-              <Countdown to={wedding.start} />
+        {/* ============ 2 · Flip calendar ============ */}
+        <FlipCalendar />
+
+        {/* ============ 3 · The day ============ */}
+        <section className="sec s-pearl" id="day">
+          <span className="lace lace--top" aria-hidden="true" />
+          <div className="wrap">
+            <h2 className="t rv">The day</h2>
+            <p className="sub rv">How our celebration will unfold</p>
+            <div className="eve" ref={eve}>
+              <span className="eve__line" aria-hidden="true"><i /></span>
+              <ol>
+                {wedding.events.map((ev) => (
+                  <li key={ev.title}>
+                    {ev.time
+                      ? <time>{ev.time}<small>{ev.period}</small></time>
+                      : <time className="then">then</time>}
+                    <div className="eve__tx"><b>{ev.title}</b><span>{ev.note}</span></div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+          <span className="lace lace--bot" aria-hidden="true" />
+        </section>
+
+        {/* ============ 4 · Where ============ */}
+        <section className="sec s-night" id="venue">
+          <div className="wrap">
+            <h2 className="t rv">Where</h2>
+            <figure className="arch rv">
+              <div className="arch__in">
+                <iframe title={`Map of ${wedding.venue.name}`} src={mapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+              </div>
+            </figure>
+            <p className="v-name rv">{wedding.venue.name}</p>
+            <p className="v-addr rv">{wedding.venue.address}</p>
+            <div className="v-acts rv">
+              <a className="btn btn--gold" href={mapsLink} target="_blank" rel="noopener noreferrer">Get directions</a>
             </div>
           </div>
         </section>
 
-        {/* ============ DETAILS ============ */}
-        <section id="events" className="wrap section">
-          <div className="sec-head reveal">
-            <span className="kicker">{wedding.dateLong}</span>
-            <h2>The <span className="script">Details</span></h2>
-            <p className="lead">Here&apos;s how our special day will unfold. We&apos;d love for you to be there for every moment.</p>
-          </div>
-          <div className="events">
-            {wedding.events.map((ev) => (
-              <div className="event reveal" key={ev.title}>
-                <span className="ev-icon"><Icon name={ev.icon as IconName} size={26} stroke={1.3} /></span>
-                <span className="ev-title">{ev.title}</span>
-                <div className="ev-time">{ev.time}</div>
-                <span className="ev-rule" aria-hidden="true" />
-                <p>{ev.note}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="dress reveal">
-            <span className="ev-icon"><Icon name="hanger" size={26} stroke={1.3} /></span>
-            <span className="ev-title">Dress Code</span>
-            <div className="dress-title">{wedding.dressCode.title}</div>
-            <ul className="swatches">
-              {wedding.dressCode.colors.map((c) => (
+        {/* ============ 5 · Dress code ============ */}
+        <section className="sec s-silk" id="dress">
+          <div className="wrap">
+            <h2 className="t rv">Dress code</h2>
+            <p className="sub rv" aria-live="polite">{swatch === null ? wedding.dressCode.title : colors[swatch].name}</p>
+            <ul className="pal rv" aria-label="Our colours">
+              {colors.map((c, i) => (
                 <li key={c.name}>
-                  <span className="swatch" style={{ background: c.hex }} />
-                  <span className="sw-name">{c.name}</span>
+                  <button type="button" style={{ "--c": c.hex } as React.CSSProperties} aria-label={c.name}
+                    aria-pressed={swatch === i} onClick={() => setSwatch(swatch === i ? null : i)} />
+                  <span>{c.name}</span>
                 </li>
               ))}
             </ul>
-            <p>{wedding.dressCode.note}</p>
+            <p className="dc-note rv">{wedding.dressCode.note}</p>
           </div>
-
-          <CalendarButton />
         </section>
 
-        {/* ============ LOCATION ============ */}
-        <section id="venue" className="wrap section">
-          <div className="sec-head reveal">
-            <span className="kicker">How to find us</span>
-            <h2>The <span className="script">Location</span></h2>
-          </div>
-          <div className="venue-grid">
-            <div className="venue-card-col">
-              <div className="venue-card">
-                <span className="ev-icon small"><Icon name="pin" size={22} stroke={1.4} /></span>
-                <div className="venue-info">
-                  <span className="ev-title sm">Venue</span>
-                  <h3>{wedding.venue.name}</h3>
-                  <p>{wedding.venue.address}</p>
-                  <a className="dir-link" href={mapsLink} target="_blank" rel="noopener noreferrer">
-                    <Icon name="navigate" size={14} stroke={1.6} /> Get directions
-                  </a>
-                </div>
+        {/* ============ 6 · A few wishes ============ */}
+        {wedding.wishes.length > 0 && (
+          <section className="sec s-pearl" id="wishes">
+            <span className="lace lace--top" aria-hidden="true" />
+            <div className="wrap">
+              <h2 className="t rv">A few wishes</h2>
+              <div className="wish">
+                {wedding.wishes.map((w) => (
+                  <article className="wcard rv" key={w.title}><h3>{w.title}</h3><p>{w.text}</p></article>
+                ))}
               </div>
             </div>
-            <div className="map-col">
-              <div className="map">
-                <iframe title={`Map of ${wedding.venue.name}`} src={mapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-              </div>
-              <a className="btn btn-sm" href={mapsLink} target="_blank" rel="noopener noreferrer">
-                <Icon name="map" size={15} stroke={1.6} /> Open in Maps
-              </a>
+            <span className="lace lace--bot" aria-hidden="true" />
+          </section>
+        )}
+
+        {/* ============ 7 · RSVP ============ */}
+        <section className="sec s-velvet" id="rsvp">
+          <div className="wrap">
+            <div className="rsvp">
+              <h2 className="t">Will you join us?</h2>
+              <p className="sub">Kindly reply at your earliest convenience</p>
+              <RsvpForm defaultName={guest} />
             </div>
           </div>
         </section>
 
-        {/* ============ RSVP ============ */}
-        <section id="rsvp" className="rsvp">
-          <div className="rsvp-inner reveal">
-            <span className="kicker">We&apos;d love to have you</span>
-            <h2 className="rsvp-title">Kindly <span className="script">Rsvp</span></h2>
-            <p className="lead narrow">Your presence is the greatest gift. Please let us know if you&apos;ll be joining us.</p>
-            <p className="rsvp-by">Please reply at your earliest convenience</p>
-            <RsvpForm defaultName={guest} />
+        {/* ============ 8 · Questions ============ */}
+        {wedding.faq.length > 0 && (
+          <section className="sec s-night" id="faq">
+            <div className="wrap">
+              <h2 className="t rv">Questions</h2>
+              <div className="faq rv">
+                {wedding.faq.map((f) => (
+                  <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ============ 9 · Until we meet ============ */}
+        <section className="sec closing" id="end">
+          <div className="wrap">
+            <h2 className="t rv">Until we meet</h2>
+            <Countdown to={wedding.start} />
+            <div className="love rv">
+              <p>With love,</p>
+              <p className="s">{wedding.partner1}<em>&amp;</em>{wedding.partner2}</p>
+            </div>
+            {wedding.contacts.length > 0 && (
+              <div className="contacts rv">
+                {wedding.contacts.map((c) => (
+                  <a key={c.href} href={c.href} {...(c.whatsapp ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{c.label}</a>
+                ))}
+              </div>
+            )}
           </div>
         </section>
-
-        {/* ============ FOOTER ============ */}
-        <section id="footer" className="wrap footer-sec">
-          <div className="footer-card reveal">
-            <div className="f-kicker">{wedding.eventName}</div>
-            <div className="f-date">{wedding.dateShort}</div>
-            <div className="f-script">We can&apos;t wait to celebrate with you!</div>
-            <div className="f-names">{coupleNames}</div>
-            {wedding.contacts.length > 0 && <div className="f-phones">
-              {wedding.contacts.map((c) => (
-                <a key={c.href} href={c.href} {...(c.whatsapp ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                  <Icon name={c.whatsapp ? "whatsapp" : "phone"} size={15} stroke={1.6} /> {c.label}
-                </a>
-              ))}
-            </div>}
-          </div>
-        </section>
-
-        <div className="credit">
-          <p>Made with love for {coupleNames}</p>
-          <p className="credit-promo">
-            Want a beautiful wedding website like this? Create yours with{" "}
-            <a href="https://wa.me/94707819074" target="_blank" rel="noreferrer">invitemint</a>
-          </p>
-        </div>
-
-        {/* ============ MOBILE BOTTOM NAV ============ */}
-        <nav className="bottom-nav" aria-label="Section navigation">
-          {bottomNav.map((n) =>
-            n.id === "rsvp" ? (
-              <a key={n.id} href="#rsvp" className="bn-rsvp">
-                <span className="bn-bubble"><Icon name="mail" size={22} /></span><span>RSVP</span>
-              </a>
-            ) : (
-              <a key={n.id} href={`#${n.id}`} className={active === n.id ? "active" : ""}>
-                <Icon name={n.icon} /><span>{n.label}</span>
-              </a>
-            )
-          )}
-        </nav>
       </main>
 
+      <small className="made">
+        Made with love for {coupleNames}. Want one like this?{" "}
+        <a href="https://wa.me/94707819074" target="_blank" rel="noreferrer">invitemint</a>
+      </small>
+
       {/* Background music: "Ordinary" (violin cover) by ViOLiNiA Zhanna Stelmakh */}
-      <audio ref={audio} src="/assets/music.mp3" loop preload="auto" />
-      {phase !== "closed" && (
+      <audio ref={audio} src="/assets/music.mp3" loop preload="none" />
+      {stage !== "wall" && (
         <button type="button" className="music-btn" onClick={toggleMusic}
           aria-label={playing ? "Pause music" : "Play music"} aria-pressed={playing}>
           <Icon name="music" className="ic-on" />
