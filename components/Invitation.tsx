@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import Icon from "./Icon";
 import FlipCalendar from "./FlipCalendar";
-import Countdown from "./Countdown";
 import Sparkles from "./Sparkles";
 import RsvpForm from "./RsvpForm";
 import TypeBoard from "./TypeBoard";
@@ -273,26 +272,11 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
           </div>
         </section>
 
-        {/* ============ 8 · Questions ============ */}
-        {wedding.faq.length > 0 && (
-          <section className="sec s-night" id="faq">
-            <div className="wrap">
-              <h2 className="t rv">Questions</h2>
-              <div className="faq rv">
-                {wedding.faq.map((f) => (
-                  <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
         {/* ============ 9 · Until we meet ============ */}
         <section className="sec closing" id="end">
           <Petals />
           <div className="wrap">
             <h2 className="t rv">Until we meet</h2>
-            <Countdown to={wedding.start} />
             <div className="love rv">
               <p>With love,</p>
               <p className="s">{wedding.partner1}<em>&amp;</em>{wedding.partner2}</p>

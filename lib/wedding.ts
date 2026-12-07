@@ -48,13 +48,6 @@ export const wedding = {
   // Add phone numbers like { label: "Zeinab · 07X XXX XXXX", href: "tel:07XXXXXXXX", whatsapp: false }
   contacts: [] as { label: string; href: string; whatsapp: boolean }[],
 
-  // Questions & answers. Remove an entry to hide it.
-  faq: [
-    { q: "What time should I arrive?", a: "The Poruwa ceremony begins at 6:20 PM, so please arrive a little earlier to be seated in time." },
-    { q: "Where is the venue?", a: "ITC Ratnadipa, 21 Galle Face Centre Road, Colombo 01. Use the Get directions button above to open it in Maps." },
-    { q: "Can I bring someone with me?", a: "Please include everyone coming with you in the guest count when you reply." },
-  ],
-
   maxGuests: 6,
 
   // Google Apps Script web app that saves RSVPs to the sheet (google-apps-script/Code.gs).
