@@ -105,8 +105,20 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
 
   const named = stage === "names";
   useEffect(() => {
-    if (named) document.documentElement.classList.remove("is-intro");
+    if (named) {
+      document.documentElement.classList.remove("is-intro");
+      document.documentElement.classList.add("is-ready");
+    }
   }, [named]);
+
+  // Pause the decorations of sections that are off screen, so phones only animate what is seen
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle("is-off", !e.isIntersecting));
+    }, { rootMargin: "200px 0px" });
+    document.querySelectorAll("main > section").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   // Reveal on scroll, and the letter rises once the envelope is in view
   useEffect(() => {
@@ -151,7 +163,7 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
         <img className="intro__blur" src="/media/colombo-board.webp" alt="" aria-hidden="true" />
         <div className="intro__box">
           <video ref={film} className="intro__v" src="/media/colombo-drive.mp4" poster="/media/colombo-drive-first.webp"
-            muted playsInline preload="auto" disablePictureInPicture
+            muted playsInline preload={sceneReady ? "auto" : "none"} disablePictureInPicture
             aria-label={`${wedding.partner1} and ${wedding.partner2} drive a vintage wedding car along the Colombo waterfront as petals fall`}
             onTimeUpdate={(e) => {
               const v = e.currentTarget;

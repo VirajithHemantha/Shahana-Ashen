@@ -113,7 +113,7 @@ export default function FlipCalendar() {
             );
           })}
           <div className="desk__head" aria-hidden="true">{wedding.monogram[0]} &amp; {wedding.monogram[1]}</div>
-          <img className="desk__pearls" src="/media/pearls.webp" alt="" aria-hidden="true" />
+          <img className="desk__pearls" src="/media/pearls.webp" alt="" aria-hidden="true" loading="lazy" />
         </div>
         <div className="dinfo">
           <p className="dinfo__d"><b>{wedding.dateDay}</b>{wedding.dateNote}</p>

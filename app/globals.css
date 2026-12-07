@@ -48,12 +48,13 @@ p, h1, h2, h3 { margin: 0; }
   background: #0b0a22; color: var(--pearl); cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .intro.is-go { cursor: default; }
-.intro__blur { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; object-fit: cover; filter: blur(28px) brightness(.45) saturate(1.2); }
+.intro__blur { display: none; position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; object-fit: cover; filter: blur(28px) brightness(.45) saturate(1.2); }
 .intro__box { position: absolute; inset: 0; overflow: hidden; container-type: size; }
 .intro__v, .intro__last { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .intro__last { opacity: 0; transition: opacity .4s; }
 .intro.is-still .intro__last { opacity: 1; }
 @media (min-aspect-ratio: 3/4) {
+  .intro__blur { display: block; }
   .intro__box { left: 50%; right: auto; width: 56.25vh; width: 56.25svh; transform: translateX(-50%); box-shadow: 0 0 80px 30px rgba(7,6,26,.9); }
 }
 .intro__veil { position: absolute; inset: 0; pointer-events: none; transition: opacity .8s; background: radial-gradient(90% 26% at 50% 12%, rgba(7,6,26,.72), transparent 70%), radial-gradient(100% 32% at 50% 84%, rgba(7,6,26,.8), transparent 72%); }
@@ -109,7 +110,9 @@ p, h1, h2, h3 { margin: 0; }
   transform: translate(-50%, -50%); container-type: inline-size; transition: opacity 1.1s ease;
 }
 .intro.is-go .scene { opacity: 0; pointer-events: none; }
-.scene__in { position: absolute; inset: 0; transform-origin: 46% 50%; animation: drift 22s ease-in-out infinite alternate; }
+.scene__in { position: absolute; inset: 0; transform-origin: 46% 50%; animation: drift 22s ease-in-out infinite alternate; will-change: transform; }
+.intro.is-go .scene__in { animation-play-state: paused; }
+.intro.is-names .scene { visibility: hidden; }
 .scene__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.045); } }
 
@@ -185,7 +188,7 @@ p, h1, h2, h3 { margin: 0; }
 /* ===== sections ===== */
 .sec { position: relative; padding: 104px 0 112px; }
 .wrap { max-width: calc(var(--col) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); text-align: center; position: relative; z-index: 2; }
-.s-silk { color: var(--pearl); background: #141238 url(/media/silk-night.webp) center/cover; }
+.s-silk { color: var(--pearl); background: #141238 center/cover; }
 .s-velvet { color: var(--pearl); background: var(--nap) 0 0/240px, radial-gradient(90% 60% at 50% 40%, #241c5a, #15123a 75%); }
 .s-night { background: var(--night); color: var(--pearl); }
 .s-pearl { color: var(--ink); background: #f4e9e1 url(/media/emboss.webp) center/640px; }
@@ -197,7 +200,7 @@ p, h1, h2, h3 { margin: 0; }
     radial-gradient(120% 70% at 50% 45%, transparent 35%, rgba(7,6,26,.5));
 }
 /* strings of glowing bulbs along the edges of the ivory sections, with a soft warm wash */
-.lstr { position: absolute; left: 0; right: 0; height: 30px; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255,190,90,.55)); }
+.lstr { position: absolute; left: 0; right: 0; height: 30px; z-index: 3; pointer-events: none; }
 .lstr svg { width: 100%; height: 100%; display: block; }
 .lstr--top { top: -15px; }
 .lstr--bot { bottom: -15px; transform: scaleY(-1); }
@@ -240,14 +243,15 @@ p, h1, h2, h3 { margin: 0; }
     radial-gradient(1px 1px at 46% 86%, #fff, transparent), radial-gradient(1px 1px at 94% 88%, #fff, transparent),
     radial-gradient(1px 1px at 24% 94%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 66%, #fff, transparent),
     radial-gradient(1px 1px at 54% 12%, #fff, transparent), radial-gradient(1px 1px at 18% 52%, #fff, transparent);
-  animation: twinkle 5s ease-in-out infinite alternate;
+  opacity: .8;
 }
 .s-night.s-stars { background: radial-gradient(120% 60% at 50% 0%, #1e1a52, var(--night) 70%); }
-@keyframes twinkle { from { opacity: .4; } to { opacity: .95; } }
 
 .sky { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 1; pointer-events: none; }
 .sky svg { width: 100%; height: 100%; display: block; }
 .sky__win { fill: #ffd98f; animation: win 7s steps(1) infinite; }
+.sky__win--1 { animation-delay: -2.3s; }
+.sky__win--2 { animation-delay: -4.7s; animation-duration: 9s; }
 @keyframes win { 0%, 70% { opacity: .9; } 71%, 86% { opacity: .25; } 87% { opacity: .9; } }
 .sky__halo { animation: halo 4s ease-in-out infinite alternate; transform-origin: 118px 34px; }
 @keyframes halo { from { opacity: .55; transform: scale(.9); } to { opacity: 1; transform: scale(1.12); } }
@@ -259,6 +263,7 @@ p, h1, h2, h3 { margin: 0; }
 .lights { position: absolute; left: 0; right: 0; top: 0; height: 110px; z-index: 3; pointer-events: none; }
 .lights svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .bulb { animation: bulb 2.6s ease-in-out infinite alternate; }
+.bulb--1 { animation-delay: -1.3s; }
 @keyframes bulb { from { opacity: .45; } to { opacity: 1; } }
 .lamp { animation: swing 4.5s ease-in-out infinite alternate; }
 @keyframes swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
@@ -356,7 +361,7 @@ p, h1, h2, h3 { margin: 0; }
   --w: min(340px, 86vw); --eh: calc(var(--w) * 527 / 473);
   position: relative; width: var(--w); margin: 0 auto; padding-top: calc(var(--eh) * .32 + 10px); padding-bottom: calc(var(--eh) * .06);
 }
-.env__back, .env__front { position: absolute; left: 0; right: 0; bottom: 0; height: var(--eh); background: url(/media/envelope-night.webp) center/100% 100% no-repeat; pointer-events: none; }
+.env__back, .env__front { position: absolute; left: 0; right: 0; bottom: 0; height: var(--eh); background: center/100% 100% no-repeat; pointer-events: none; }
 .env__back { z-index: 1; filter: drop-shadow(0 26px 30px rgba(3,2,14,.6)); }
 .env__front { z-index: 3; clip-path: polygon(0 39%, 4% 39.5%, 43% 57%, 47% 55.5%, 53% 55.5%, 57% 57%, 96% 38.5%, 100% 38%, 100% 100%, 0 100%); }
 .note {
@@ -454,8 +459,8 @@ p, h1, h2, h3 { margin: 0; }
 .road__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .road__svg path { fill: none; stroke-linecap: round; }
 .road__line { stroke: none; }
-.road__trail { stroke: rgba(255,236,190,.28); stroke-width: 34; stroke-dasharray: 1 1; stroke-dashoffset: 1; mix-blend-mode: screen; }
-.car { filter: drop-shadow(0 6px 6px rgba(0,0,0,.55)); }
+.road__trail { stroke: rgba(255,236,190,.22); stroke-width: 34; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.car { will-change: transform; }
 .car__beam { animation: flick 1.8s ease-in-out infinite alternate; }
 
 .road__stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
@@ -485,7 +490,7 @@ p, h1, h2, h3 { margin: 0; }
 /* the hotel at dusk, blended into the night sky behind the heading */
 .venue__photo {
   position: absolute; left: 0; right: 0; top: 90px; height: min(760px, 150vw); z-index: 0; pointer-events: none;
-  background: url(/media/venue-hotel.webp) center 20%/cover no-repeat;
+  background: center 20%/cover no-repeat;
   -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 55%, transparent 96%); mask-image: linear-gradient(transparent, #000 22%, #000 55%, transparent 96%);
 }
 .venue__photo::after {
@@ -508,7 +513,7 @@ p, h1, h2, h3 { margin: 0; }
   box-shadow: 0 8px 16px -8px rgba(0,0,0,.8), 0 0 0 1px rgba(243,220,174,.4);
   transition: transform .4s var(--spring), box-shadow .3s;
 }
-.pal button::before { content: ""; position: absolute; inset: 0; background: url(/media/silk.webp) center/180%; filter: grayscale(1) contrast(1.5) brightness(1.9); mix-blend-mode: soft-light; opacity: .95; }
+.pal button::before { content: ""; position: absolute; inset: 0; background: center/180%; filter: grayscale(1) contrast(1.5) brightness(1.9); mix-blend-mode: soft-light; opacity: .95; }
 .pal button[aria-pressed="true"] { transform: scale(1.14); box-shadow: 0 8px 16px -8px rgba(0,0,0,.8), 0 0 0 2px var(--night), 0 0 0 3px var(--gold2); }
 .pal span { font: italic 400 15px/1.1 var(--serif); opacity: .85; }
 .dc-note { margin-top: 34px; padding-top: 18px; border-top: 1px solid rgba(217,180,124,.25); font: 400 17.5px/1.55 var(--serif); }
@@ -565,7 +570,7 @@ p, h1, h2, h3 { margin: 0; }
 .faq a { color: var(--gold2); }
 
 /* ===== 9 · until we meet ===== */
-.closing { min-height: min(100svh, 760px); padding: 80px 0 100px; display: flex; align-items: center; background: #0b0a22 url(/media/colombo-drive-last.webp) center 30%/cover; }
+.closing { min-height: min(100svh, 760px); padding: 80px 0 100px; display: flex; align-items: center; background: #0b0a22 center 30%/cover; }
 .closing::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--night), rgba(11,10,34,.62) 30%, rgba(11,10,34,.72) 70%, var(--night)); }
 .closing .wrap { width: 100%; }
 .cd { display: flex; justify-content: center; gap: 4px; margin-top: 26px; }
@@ -591,6 +596,17 @@ p, h1, h2, h3 { margin: 0; }
 .music-btn .ic-off { display: none; }
 .music-btn[aria-pressed="false"] .ic-on { display: none; }
 .music-btn[aria-pressed="false"] .ic-off { display: block; }
+
+/* pictures further down the page load only once the invitation is open,
+   so a phone spends its first moments on the entrance picture and the film */
+html.is-ready .s-silk { background-image: url(/media/silk-night.webp); }
+html.is-ready .env__back, html.is-ready .env__front { background-image: url(/media/envelope-night.webp); }
+html.is-ready .venue__photo { background-image: url(/media/venue-hotel.webp); }
+html.is-ready .pal button::before { background-image: url(/media/silk.webp); }
+html.is-ready .closing { background-image: url(/media/colombo-drive-last.webp); }
+
+/* sections off screen hold their animations still */
+.is-off, .is-off * { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1 !important; transform: none !important; clip-path: none !important; }

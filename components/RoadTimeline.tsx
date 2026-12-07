@@ -65,7 +65,7 @@ export default function RoadTimeline() {
     if (!path) return;
     const len = path.getTotalLength();
     // sample the road once: how far along it is the car when it reaches a given height
-    const N = 400;
+    const N = 220;
     const ys = Array.from({ length: N + 1 }, (_, i) => path.getPointAtLength((i / N) * len).y);
     const stops = Array.from(box.current?.querySelectorAll<HTMLElement>(".stop") ?? []);
     let raf = 0;

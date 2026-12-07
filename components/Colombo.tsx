@@ -51,9 +51,12 @@ export function Skyline({ className = "" }: { className?: string }) {
         {BUILDINGS.map(([x, w, h], i) => (
           <rect key={i} x={x} y={100 - h} width={w} height={h} fill="url(#skyB)" />
         ))}
-        {WINDOWS.map((w, i) => (
-          <rect key={i} className="sky__win" x={w.x} y={w.y} width="1.6" height="2"
-            style={{ animationDelay: `${w.d}s` }} />
+        {[0, 1, 2].map((g) => (
+          <g key={g} className={`sky__win sky__win--${g}`}>
+            {WINDOWS.filter((_, i) => i % 3 === g).map((w, i) => (
+              <rect key={i} x={w.x} y={w.y} width="1.6" height="2" />
+            ))}
+          </g>
         ))}
         {/* Lotus Tower (Nelum Kuluna), lit up for the night */}
         <image className="sky__lotus" href="/media/lotus-tower.webp" x="101" y="0" width="35" height="101" preserveAspectRatio="xMidYMax meet" />
@@ -115,10 +118,14 @@ export function FairyLights({ lanterns = true }: { lanterns?: boolean }) {
           </radialGradient>
         </defs>
         <path d="M0 6 Q100 60 200 10 Q300 60 400 6" fill="none" stroke="#8a7350" strokeWidth=".6" opacity=".8" />
-        {BULBS.map((b, i) => (
-          <g key={i} className="bulb" style={{ animationDelay: `${b.d}s` }}>
-            <circle cx={b.x} cy={b.y + 2} r="4.5" fill="#ffd58a" opacity=".22" />
-            <circle cx={b.x} cy={b.y + 2} r="1.5" fill="#fff1c9" />
+        {[0, 1].map((g) => (
+          <g key={g} className={`bulb bulb--${g}`}>
+            {BULBS.filter((_, i) => i % 2 === g).map((b, i) => (
+              <g key={i}>
+                <circle cx={b.x} cy={b.y + 2} r="4.5" fill="#ffd58a" opacity=".22" />
+                <circle cx={b.x} cy={b.y + 2} r="1.5" fill="#fff1c9" />
+              </g>
+            ))}
           </g>
         ))}
         {lanterns && (
@@ -137,7 +144,7 @@ export function FairyLights({ lanterns = true }: { lanterns?: boolean }) {
 
 const FLIES = (() => {
   const r = seeded(23);
-  return Array.from({ length: 16 }, () => ({
+  return Array.from({ length: 9 }, () => ({
     l: Math.round(r() * 96 + 2), t: Math.round(r() * 90 + 4),
     s: Math.round(r() * 3 + 2), d: Math.round(r() * 80) / 10, u: Math.round(r() * 60 + 70) / 10,
   }));
@@ -192,11 +199,15 @@ export function LightString({ edge }: { edge: "top" | "bot" }) {
     <div className={`lstr lstr--${edge}`} aria-hidden="true">
       <svg viewBox="0 0 1600 30" preserveAspectRatio="xMidYMid slice">
         <path d={WIRE} fill="none" stroke="#8a6a36" strokeWidth="1" />
-        {STRING.map((b, i) => (
-          <g key={i} className="bulb" style={{ animationDelay: `${b.d}s` }}>
-            <circle cx={b.x} cy={b.y} r="9" fill="#ffc46b" opacity=".28" />
-            <circle cx={b.x} cy={b.y} r="3.4" fill="#ffd98f" />
-            <circle cx={b.x} cy={b.y} r="1.6" fill="#fffaf0" />
+        {[0, 1].map((g) => (
+          <g key={g} className={`bulb bulb--${g}`}>
+            {STRING.filter((_, i) => i % 2 === g).map((b, i) => (
+              <g key={i}>
+                <circle cx={b.x} cy={b.y} r="9" fill="#ffc46b" opacity=".28" />
+                <circle cx={b.x} cy={b.y} r="3.4" fill="#ffd98f" />
+                <circle cx={b.x} cy={b.y} r="1.6" fill="#fffaf0" />
+              </g>
+            ))}
           </g>
         ))}
       </svg>
