@@ -1,19 +1,19 @@
 // All invitation content lives here: edit this file to customise the site.
 
 export const wedding = {
-  partner1: "Dilini",
-  partner2: "Chamara",
-  monogram: ["D", "C"] as const,
+  partner1: "Dhanja",
+  partner2: "Dewmin",
+  monogram: ["D", "D"] as const,
 
   // Public address of the site, used for guest links and link previews.
   // Leave empty to use whatever domain the admin page is opened on.
   baseUrl: "",
 
   eventName: "Engagement Ceremony",
-  dateShort: "11 . 12 . 26",
-  dateLong: "11 December 2026",
-  start: "2026-12-11T09:00:00+05:30",
-  end: "2026-12-11T14:00:00+05:30",
+  dateShort: "19 . 03 . 27",
+  dateLong: "19 March 2027",
+  start: "2027-03-19T09:00:00+05:30",
+  end: "2027-03-19T14:00:00+05:30",
 
   parents: [
     // Entries left empty are hidden on the site
@@ -22,10 +22,10 @@ export const wedding = {
   ],
 
   venue: {
-    name: "Green Court",
-    area: "Homagama",
-    address: "Homagama, Sri Lanka",
-    mapQuery: "Green Court, Homagama, Sri Lanka",
+    name: "Shangri-La",
+    area: "Colombo",
+    address: "1 Galle Face, Colombo 02, Sri Lanka",
+    mapQuery: "Shangri-La Colombo, 1 Galle Face, Colombo, Sri Lanka",
   },
 
   // Written on the letter that rises out of the envelope
@@ -33,12 +33,12 @@ export const wedding = {
     "With joyful hearts we are taking the next step of our story, and we would love to share it with the people we hold closest. Please join us for a morning of blessings, rings and celebration.",
 
   // Shown under the flip calendar
-  dateDay: "Friday, 11 December 2026",
+  dateDay: "Friday, 19 March 2027",
   dateNote: "we welcome you from nine in the morning",
 
   // Order of the day, shown as a timeline. Leave time empty for "to follow".
   events: [
-    { time: "9:00", period: "AM", title: "Welcome", note: "Arrival and greetings at Green Court" },
+    { time: "9:00", period: "AM", title: "Welcome", note: "Arrival and greetings at Shangri-La" },
     { time: "", period: "", title: "Ceremony", note: "The exchange of rings" },
     { time: "", period: "", title: "Celebration", note: "Lunch, laughter and photographs together" },
   ],
@@ -60,15 +60,10 @@ export const wedding = {
     ],
   },
 
-  // Short notes shown as paper cards. Remove an entry to hide it.
-  wishes: [
-    { title: "Be on time", text: "The ceremony begins in the morning, so please arrive a little early and settle in." },
-  ],
-
   // Questions & answers. Remove an entry to hide it.
   faq: [
     { q: "What time should I arrive?", a: "We welcome guests from 9:00 AM, and the ceremony follows shortly after." },
-    { q: "Where is the venue?", a: "Green Court, Homagama. Use the Get directions button above to open it in Maps." },
+    { q: "Where is the venue?", a: "Shangri-La Colombo, 1 Galle Face, Colombo 02. Use the Get directions button above to open it in Maps." },
     { q: "Can I bring someone with me?", a: "Please include everyone coming with you in the guest count when you reply." },
   ],
 

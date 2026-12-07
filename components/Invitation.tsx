@@ -1,7 +1,8 @@
 "use client";
 
-// Velvet Ruby: an invitation template. Glitter falls, the velvet curtain opens,
-// and the couple dance; then a letter rises from a lace envelope.
+// Moonlit Colombo: an easel on the Colombo waterfront at night writes the invitation
+// by hand; "View invitation" sets the couple driving off under falling petals.
+// Then a letter rises from an envelope.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
@@ -10,27 +11,43 @@ import FlipCalendar from "./FlipCalendar";
 import Countdown from "./Countdown";
 import Sparkles from "./Sparkles";
 import RsvpForm from "./RsvpForm";
+import TypeBoard from "./TypeBoard";
+import { FairyLights, Fireflies, LightString, Petals, Skyline } from "./Colombo";
+import LampCountdown from "./LampCountdown";
+import RoadTimeline from "./RoadTimeline";
 import { coupleNames, mapsEmbed, mapsLink, wedding } from "@/lib/wedding";
 
 type Stage = "wall" | "playing" | "names";
 
-// Second of the intro film when the curtain starts to part and the names appear
-const NAMES_AT = 2.6;
+// Second of the drive film when the names appear over it
+const NAMES_AT = 4.6;
+// The film stops here and holds this frame (colombo-drive-last.webp): after it, petals land on the bride's face
+const STOP_AT = 7.5;
+
+// Written on the easel board, one line after another
+const BOARD = [
+  { text: wedding.partner1, cls: "board__n", speed: 130 },
+  { text: "&", cls: "board__amp", speed: 120 },
+  { text: wedding.partner2, cls: "board__n", speed: 130 },
+  { text: wedding.dateLong, cls: "board__date", speed: 60 },
+];
 
 const parents = wedding.parents.filter((p) => p.names.trim());
 
 export default function Invitation({ guest = "" }: { guest?: string }) {
   // Fetch the first frame of the intro before anything else so the glitter shows at once
-  preload("/media/intro-first.webp", { as: "image", fetchPriority: "high" });
+  preload("/media/colombo-board.webp", { as: "image", fetchPriority: "high" });
 
   const [stage, setStage] = useState<Stage>("wall");
+  const [sceneReady, setSceneReady] = useState(false);
+  const [written, setWritten] = useState(false);
+  const scene = useRef<HTMLImageElement>(null);
   const [ended, setEnded] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [swatch, setSwatch] = useState<number | null>(null);
   const film = useRef<HTMLVideoElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const env = useRef<HTMLDivElement>(null);
-  const eve = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
 
   const playMusic = useCallback(() => {
@@ -48,6 +65,15 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
   }
 
   const showNames = useCallback(() => setStage("names"), []);
+  const boardWritten = useCallback(() => setWritten(true), []);
+
+  // Start writing once the waterfront picture is on screen (it may already be cached)
+  useEffect(() => {
+    const img = scene.current;
+    if (img?.complete) setSceneReady(true);
+    const t = window.setTimeout(() => setSceneReady(true), 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   // If the film can't play, jump to its last frame and show the names
   const stillEnd = useCallback(() => {
@@ -109,84 +135,62 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
     return () => { io.disconnect(); heads.disconnect(); envIo.disconnect(); };
   }, []);
 
-  // Timeline lights up as it scrolls past
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      const vh = window.innerHeight;
-      const list = eve.current;
-      if (list) {
-        const r = list.getBoundingClientRect();
-        const mark = vh * 0.62;
-        list.style.setProperty("--pl", String(Math.max(0, Math.min(1, (mark - r.top) / r.height))));
-        list.querySelectorAll("li").forEach((li) => {
-          li.classList.toggle("is-lit", li.getBoundingClientRect().top < mark);
-        });
-      }
-    };
-    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
   const introClass = ["intro",
     stage !== "wall" && "is-go",
     named && "is-names",
     ended && "is-still",
+    written && "is-written",
   ].filter(Boolean).join(" ");
 
   const colors = wedding.dressCode.colors;
 
   return (
     <>
-      {/* ============ 0 · Glitter wall, velvet curtain, the couple ============ */}
-      <header className={introClass} onClick={open}
-        role={stage === "wall" ? "button" : undefined} tabIndex={stage === "wall" ? 0 : undefined}
-        onKeyDown={(e) => { if (stage === "wall" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } }}
-        aria-label={stage === "wall" ? `A wall of ruby glitter. Tap to open the invitation from ${wedding.partner1} and ${wedding.partner2}` : undefined}>
-        <img className="intro__blur" src="/media/intro-first.webp" alt="" aria-hidden="true" fetchPriority="high" />
+      {/* ============ 0 · Colombo waterfront easel, then the couple drive away ============ */}
+      <header className={introClass}>
+        <img className="intro__blur" src="/media/colombo-board.webp" alt="" aria-hidden="true" />
         <div className="intro__box">
-          <video ref={film} className="intro__v" src="/media/intro.mp4" poster="/media/intro-first.webp"
+          <video ref={film} className="intro__v" src="/media/colombo-drive.mp4" poster="/media/colombo-drive-first.webp"
             muted playsInline preload="auto" disablePictureInPicture
-            aria-label={`Ruby glitter falls away, the velvet curtain opens and ${wedding.partner1} and ${wedding.partner2} dance in a beam of light`}
-            onTimeUpdate={(e) => { if (e.currentTarget.currentTime >= NAMES_AT) showNames(); }}
+            aria-label={`${wedding.partner1} and ${wedding.partner2} drive a vintage wedding car along the Colombo waterfront as petals fall`}
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget;
+              if (v.currentTime >= NAMES_AT) showNames();
+              if (v.currentTime >= STOP_AT && !v.paused) { v.pause(); setEnded(true); }
+            }}
             onEnded={() => { setEnded(true); showNames(); }}
             onError={() => { if (stage !== "wall") stillEnd(); }} />
-          <img className="intro__last" src="/media/intro-last.webp" loading="lazy" alt="" aria-hidden="true" />
+          <img className="intro__last" src="/media/colombo-drive-last.webp" loading="lazy" alt="" aria-hidden="true" />
+          <div className="scene" aria-hidden={stage !== "wall"}>
+            <div className="scene__in">
+              <img ref={scene} className="scene__img" src="/media/colombo-board.webp" alt="" fetchPriority="high"
+                onLoad={() => setSceneReady(true)} />
+              <TypeBoard lines={BOARD} start={sceneReady} onDone={boardWritten}
+                label={`${wedding.partner1} and ${wedding.partner2}, ${wedding.dateLong}`} />
+            </div>
+          </div>
         </div>
         <div className="intro__shade" aria-hidden="true" />
-        <div className="intro__veil" aria-hidden="true" />
         <Sparkles active={stage === "wall"} />
-        <div className="intro__frame" aria-hidden="true" />
 
         <div className="intro__top" aria-hidden={stage !== "wall"}>
-          <p className="intro__for">{guest ? `${guest}, your invitation is under the glitter` : "An invitation is hiding under the glitter"}</p>
-          <span className="intro__mono"><span>{wedding.monogram[0]}</span><i>&amp;</i><span>{wedding.monogram[1]}</span></span>
+          <p className="intro__for">{guest ? `Dear ${guest}, you are warmly invited` : "You are warmly invited"}</p>
         </div>
-        <div className="intro__hint" aria-hidden={stage !== "wall"}>
-          <span className="intro__tap" aria-hidden="true" />
-          <p className="intro__touch">Touch the glitter</p>
-          <p className="intro__or">and watch it fall away</p>
+        <div className="intro__hint">
+          <button type="button" className="vbtn" onClick={open} tabIndex={written && stage === "wall" ? 0 : -1}
+            aria-hidden={!(written && stage === "wall")}>
+            <span>View invitation</span>
+          </button>
         </div>
 
         <div className="hero" aria-live="polite">
-          <p className="hero__tog">{guest ? `Dear ${guest},` : "Together with their families"}</p>
           <h1 className="hero__names">
             <span className="hero__n hero__n--1">{wedding.partner1}</span>
             <span className="hero__amp">&amp;</span>
             <span className="hero__n hero__n--2">{wedding.partner2}</span>
           </h1>
-          <p className="hero__inv">invite you to celebrate their {wedding.eventName.toLowerCase()}</p>
         </div>
         <div className="hero__foot">
-          <p className="hero__date">{wedding.dateShort.replace(/\s*\.\s*/g, " ")}</p>
-          <p className="hero__place">{wedding.venue.name}, {wedding.venue.area}</p>
           <span className="hero__cue" aria-hidden="true" />
         </div>
       </header>
@@ -194,6 +198,8 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
       <main id="page">
         {/* ============ 1 · Letter rising from the envelope ============ */}
         <section className="sec s-silk letter" id="letter">
+          <Fireflies />
+          <Skyline />
           <div className="wrap">
             <div className="env" ref={env}>
               <div className="env__back" />
@@ -210,51 +216,50 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
           </div>
         </section>
 
+        {/* ============ 1½ · Four pendant lamps light the countdown ============ */}
+        <LampCountdown />
+
         {/* ============ 2 · Flip calendar ============ */}
         <FlipCalendar />
 
         {/* ============ 3 · The day ============ */}
-        <section className="sec s-pearl" id="day">
-          <span className="lace lace--top" aria-hidden="true" />
+        <section className="sec s-night s-stars road-sec" id="day">
+          <Fireflies />
+          <LightString edge="top" />
           <div className="wrap">
             <h2 className="t rv">The day</h2>
             <p className="sub rv">How our celebration will unfold</p>
-            <div className="eve" ref={eve}>
-              <span className="eve__line" aria-hidden="true"><i /></span>
-              <ol>
-                {wedding.events.map((ev) => (
-                  <li key={ev.title}>
-                    {ev.time
-                      ? <time>{ev.time}<small>{ev.period}</small></time>
-                      : <time className="then">then</time>}
-                    <div className="eve__tx"><b>{ev.title}</b><span>{ev.note}</span></div>
-                  </li>
-                ))}
-              </ol>
-            </div>
           </div>
-          <span className="lace lace--bot" aria-hidden="true" />
+          <RoadTimeline />
+          <LightString edge="bot" />
         </section>
 
         {/* ============ 4 · Where ============ */}
-        <section className="sec s-night" id="venue">
+        <section className="sec s-night s-stars" id="venue">
+          <div className="venue__photo" role="img" aria-label={`${wedding.venue.name} lit up at dusk`} />
+          <FairyLights />
+          <Fireflies />
           <div className="wrap">
             <h2 className="t rv">Where</h2>
+            <div className="venue__space" aria-hidden="true" />
+            <p className="v-kick rv">The celebration will be held at</p>
+            <p className="v-name rv">{wedding.venue.name}<span>{wedding.venue.area}</span></p>
+            <p className="v-addr rv">{wedding.venue.address}</p>
             <figure className="arch rv">
               <div className="arch__in">
-                <iframe title={`Map of ${wedding.venue.name}`} src={mapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+                <iframe title={`Map of ${wedding.venue.name} ${wedding.venue.area}`} src={mapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
               </div>
             </figure>
-            <p className="v-name rv">{wedding.venue.name}</p>
-            <p className="v-addr rv">{wedding.venue.address}</p>
             <div className="v-acts rv">
               <a className="btn btn--gold" href={mapsLink} target="_blank" rel="noopener noreferrer">Get directions</a>
             </div>
           </div>
+          <Skyline className="sky--venue" />
         </section>
 
         {/* ============ 5 · Dress code ============ */}
         <section className="sec s-silk" id="dress">
+          <Fireflies />
           <div className="wrap">
             <h2 className="t rv">Dress code</h2>
             <p className="sub rv" aria-live="polite">{swatch === null ? wedding.dressCode.title : colors[swatch].name}</p>
@@ -271,24 +276,9 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
           </div>
         </section>
 
-        {/* ============ 6 · A few wishes ============ */}
-        {wedding.wishes.length > 0 && (
-          <section className="sec s-pearl" id="wishes">
-            <span className="lace lace--top" aria-hidden="true" />
-            <div className="wrap">
-              <h2 className="t rv">A few wishes</h2>
-              <div className="wish">
-                {wedding.wishes.map((w) => (
-                  <article className="wcard rv" key={w.title}><h3>{w.title}</h3><p>{w.text}</p></article>
-                ))}
-              </div>
-            </div>
-            <span className="lace lace--bot" aria-hidden="true" />
-          </section>
-        )}
-
         {/* ============ 7 · RSVP ============ */}
-        <section className="sec s-velvet" id="rsvp">
+        <section className="sec s-velvet s-stars" id="rsvp">
+          <FairyLights />
           <div className="wrap">
             <div className="rsvp">
               <h2 className="t">Will you join us?</h2>
@@ -300,7 +290,8 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
 
         {/* ============ 8 · Questions ============ */}
         {wedding.faq.length > 0 && (
-          <section className="sec s-night" id="faq">
+          <section className="sec s-night s-stars" id="faq">
+            <Fireflies />
             <div className="wrap">
               <h2 className="t rv">Questions</h2>
               <div className="faq rv">
@@ -314,6 +305,7 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
 
         {/* ============ 9 · Until we meet ============ */}
         <section className="sec closing" id="end">
+          <Petals />
           <div className="wrap">
             <h2 className="t rv">Until we meet</h2>
             <Countdown to={wedding.start} />
