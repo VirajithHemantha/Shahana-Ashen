@@ -73,7 +73,7 @@ export default function FlipCalendar() {
   const target = MONTHS[m - 1];
 
   return (
-    <section ref={sec} className="sec s-velvet s-stars dsec" id="date" style={{ "--n": pages.length } as React.CSSProperties}>
+    <section ref={sec} className="sec s-velvet dsec" id="date" style={{ "--n": pages.length } as React.CSSProperties}>
       <div className={`dstage${landed ? " is-landed" : ""}`}>
         <h2 className="t rv">Save the date</h2>
         <p className="sub rv">Turn the pages to our day</p>

@@ -12,16 +12,16 @@ import Countdown from "./Countdown";
 import Sparkles from "./Sparkles";
 import RsvpForm from "./RsvpForm";
 import TypeBoard from "./TypeBoard";
-import { FairyLights, Fireflies, LightString, Petals, Skyline } from "./Colombo";
-import LampCountdown from "./LampCountdown";
+import { Petals } from "./Colombo";
 import RoadTimeline from "./RoadTimeline";
+import LampCountdown from "./LampCountdown";
 import { coupleNames, mapsEmbed, mapsLink, wedding } from "@/lib/wedding";
 
 type Stage = "wall" | "playing" | "names";
 
 // Second of the drive film when the names appear over it
 const NAMES_AT = 4.6;
-// The film stops here and holds this frame (colombo-drive-last.webp): after it, petals land on the bride's face
+// The film stops here and holds this frame (wedding-drive-last.webp): after it, petals land on the bride's face
 const STOP_AT = 7.5;
 
 // Written on the easel board, one line after another
@@ -36,7 +36,7 @@ const parents = wedding.parents.filter((p) => p.names.trim());
 
 export default function Invitation({ guest = "" }: { guest?: string }) {
   // Fetch the first frame of the intro before anything else so the glitter shows at once
-  preload("/media/colombo-board.webp", { as: "image", fetchPriority: "high" });
+  preload("/media/wedding-board.webp", { as: "image", fetchPriority: "high" });
 
   const [stage, setStage] = useState<Stage>("wall");
   const [sceneReady, setSceneReady] = useState(false);
@@ -44,7 +44,6 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
   const scene = useRef<HTMLImageElement>(null);
   const [ended, setEnded] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [swatch, setSwatch] = useState<number | null>(null);
   const film = useRef<HTMLVideoElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const env = useRef<HTMLDivElement>(null);
@@ -154,15 +153,13 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
     written && "is-written",
   ].filter(Boolean).join(" ");
 
-  const colors = wedding.dressCode.colors;
-
   return (
     <>
       {/* ============ 0 · Colombo waterfront easel, then the couple drive away ============ */}
       <header className={introClass}>
-        <img className="intro__blur" src="/media/colombo-board.webp" alt="" aria-hidden="true" />
+        <img className="intro__blur" src="/media/wedding-board.webp" alt="" aria-hidden="true" />
         <div className="intro__box">
-          <video ref={film} className="intro__v" src="/media/colombo-drive.mp4" poster="/media/colombo-drive-first.webp"
+          <video ref={film} className="intro__v" src="/media/wedding-drive.mp4" poster="/media/wedding-drive-first.webp"
             muted playsInline preload={sceneReady ? "auto" : "none"} disablePictureInPicture
             aria-label={`${wedding.partner1} and ${wedding.partner2} drive a vintage wedding car along the Colombo waterfront as petals fall`}
             onTimeUpdate={(e) => {
@@ -172,10 +169,10 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
             }}
             onEnded={() => { setEnded(true); showNames(); }}
             onError={() => { if (stage !== "wall") stillEnd(); }} />
-          <img className="intro__last" src="/media/colombo-drive-last.webp" loading="lazy" alt="" aria-hidden="true" />
+          <img className="intro__last" src="/media/wedding-drive-last.webp" loading="lazy" alt="" aria-hidden="true" />
           <div className="scene" aria-hidden={stage !== "wall"}>
             <div className="scene__in">
-              <img ref={scene} className="scene__img" src="/media/colombo-board.webp" alt="" fetchPriority="high"
+              <img ref={scene} className="scene__img" src="/media/wedding-board.webp" alt="" fetchPriority="high"
                 onLoad={() => setSceneReady(true)} />
               <TypeBoard lines={BOARD} start={sceneReady} onDone={boardWritten}
                 label={`${wedding.partner1} and ${wedding.partner2}, ${wedding.dateLong}`} />
@@ -203,15 +200,17 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
           </h1>
         </div>
         <div className="hero__foot">
-          <span className="hero__cue" aria-hidden="true" />
+          <a className="hero__scroll" href="#letter" tabIndex={named ? 0 : -1} aria-hidden={!named}
+            onClick={(e) => { e.preventDefault(); document.getElementById("letter")?.scrollIntoView({ behavior: "smooth" }); }}>
+            Scroll down
+            <span className="hero__cue" aria-hidden="true" />
+          </a>
         </div>
       </header>
 
       <main id="page">
         {/* ============ 1 · Letter rising from the envelope ============ */}
         <section className="sec s-silk letter" id="letter">
-          <Fireflies />
-          <Skyline />
           <div className="wrap">
             <div className="env" ref={env}>
               <div className="env__back" />
@@ -228,29 +227,24 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
           </div>
         </section>
 
-        {/* ============ 1½ · Four pendant lamps light the countdown ============ */}
+        {/* ============ 1½ · Countdown ============ */}
         <LampCountdown />
 
         {/* ============ 2 · Flip calendar ============ */}
         <FlipCalendar />
 
-        {/* ============ 3 · The day ============ */}
-        <section className="sec s-night s-stars road-sec" id="day">
-          <Fireflies />
-          <LightString edge="top" />
+        {/* ============ 3 · Our love story, along the promenade ============ */}
+        <section className="sec s-night road-sec" id="story">
           <div className="wrap">
-            <h2 className="t rv">The day</h2>
-            <p className="sub rv">How our celebration will unfold</p>
+            <h2 className="t rv">Our love story</h2>
+            <p className="sub rv">How two classmates found forever</p>
           </div>
           <RoadTimeline />
-          <LightString edge="bot" />
         </section>
 
         {/* ============ 4 · Where ============ */}
-        <section className="sec s-night s-stars" id="venue">
+        <section className="sec s-night" id="venue">
           <div className="venue__photo" role="img" aria-label={`${wedding.venue.name} lit up at dusk`} />
-          <FairyLights />
-          <Fireflies />
           <div className="wrap">
             <h2 className="t rv">Where</h2>
             <div className="venue__space" aria-hidden="true" />
@@ -266,31 +260,10 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
               <a className="btn btn--gold" href={mapsLink} target="_blank" rel="noopener noreferrer">Get directions</a>
             </div>
           </div>
-          <Skyline className="sky--venue" />
-        </section>
-
-        {/* ============ 5 · Dress code ============ */}
-        <section className="sec s-silk" id="dress">
-          <Fireflies />
-          <div className="wrap">
-            <h2 className="t rv">Dress code</h2>
-            <p className="sub rv" aria-live="polite">{swatch === null ? wedding.dressCode.title : colors[swatch].name}</p>
-            <ul className="pal rv" aria-label="Our colours">
-              {colors.map((c, i) => (
-                <li key={c.name}>
-                  <button type="button" style={{ "--c": c.hex } as React.CSSProperties} aria-label={c.name}
-                    aria-pressed={swatch === i} onClick={() => setSwatch(swatch === i ? null : i)} />
-                  <span>{c.name}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="dc-note rv">{wedding.dressCode.note}</p>
-          </div>
         </section>
 
         {/* ============ 7 · RSVP ============ */}
-        <section className="sec s-velvet s-stars" id="rsvp">
-          <FairyLights />
+        <section className="sec s-velvet" id="rsvp">
           <div className="wrap">
             <div className="rsvp">
               <h2 className="t">Will you join us?</h2>
@@ -302,8 +275,7 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
 
         {/* ============ 8 · Questions ============ */}
         {wedding.faq.length > 0 && (
-          <section className="sec s-night s-stars" id="faq">
-            <Fireflies />
+          <section className="sec s-night" id="faq">
             <div className="wrap">
               <h2 className="t rv">Questions</h2>
               <div className="faq rv">
@@ -342,7 +314,7 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
       </small>
 
       {/* Background music: "Ordinary" (violin cover) by ViOLiNiA Zhanna Stelmakh */}
-      <audio ref={audio} src="/assets/music.mp3" loop preload="none" />
+      <audio ref={audio} src="/media/song-shahana-ashen.mp3" loop preload="none" />
       {stage !== "wall" && (
         <button type="button" className="music-btn" onClick={toggleMusic}
           aria-label={playing ? "Pause music" : "Play music"} aria-pressed={playing}>

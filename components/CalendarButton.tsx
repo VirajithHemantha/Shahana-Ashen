@@ -53,7 +53,7 @@ export default function CalendarButton() {
       </button>
       <div className="cal-menu" id="calMenu" role="menu" hidden={!open} onClick={() => setOpen(false)}>
         <a role="menuitem" href={google} target="_blank" rel="noopener noreferrer">Google Calendar</a>
-        <a role="menuitem" href={ics} download="engagement-invitation.ics">Apple / Outlook (.ics)</a>
+        <a role="menuitem" href={ics} download="wedding-invitation.ics">Apple / Outlook (.ics)</a>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 "use client";
 
-// The order of the day along the moonlit garden promenade. The couple's vintage wedding
+// Our love story along the twilight garden promenade. The couple's vintage wedding
 // car drives the painted road as the guest scrolls, keeping pace with the reader, and
-// each stop lights up as the car arrives.
+// each chapter lights up as the car arrives.
 
 import { useEffect, useRef } from "react";
 import { wedding } from "@/lib/wedding";
@@ -32,14 +32,14 @@ const ROAD = (() => {
   return d;
 })();
 
-// Empty night sky between the bends where the stops are written (centre x, centre y, width)
+// Open water between the bends where the chapters are pinned (centre x, centre y, width)
 const SLOTS = [
-  { x: 330, y: 405, w: 440 },
-  { x: 345, y: 688, w: 420 },
-  { x: 365, y: 1220, w: 450 },
-  { x: 265, y: 1510, w: 360 },
+  { x: 340, y: 405, w: 540 },
+  { x: 350, y: 690, w: 540 },
+  { x: 380, y: 1215, w: 540 },
+  { x: 300, y: 1505, w: 520 },
 ];
-const events = wedding.events.slice(0, SLOTS.length);
+const chapters = wedding.story.slice(0, SLOTS.length);
 
 // The couple's car seen from above, bonnet up (the way it drives): 64 x 115 road pixels
 const CAR_W = 64, CAR_H = 115;
@@ -47,7 +47,6 @@ const CAR_W = 64, CAR_H = 115;
 function Car() {
   return (
     <g className="car">
-      <path className="car__beam" d={`M10 6 L-14 -70 L${CAR_W + 14} -70 L${CAR_W - 10} 6 Z`} fill="url(#beam)" />
       <ellipse cx={CAR_W / 2} cy={CAR_H / 2} rx={CAR_W * .75} ry={CAR_H * .62} fill="url(#carGlow)" />
       <image href="/media/wedding-car.webp" x="0" y="0" width={CAR_W} height={CAR_H} preserveAspectRatio="xMidYMid meet" />
     </g>
@@ -95,13 +94,9 @@ export default function RoadTimeline() {
 
   return (
     <div className="road" ref={box}>
-      <img className="road__img" src="/media/promenade.webp" alt="" aria-hidden="true" loading="lazy" />
+      <img className="road__img" src="/media/promenade-twilight-long.webp" alt="" aria-hidden="true" loading="lazy" />
       <svg className="road__svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         <defs>
-          <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stopColor="#fff1c2" stopOpacity=".7" />
-            <stop offset="1" stopColor="#fff1c2" stopOpacity="0" />
-          </linearGradient>
           <radialGradient id="carGlow">
             <stop offset="0" stopColor="#ffd58a" stopOpacity=".35" />
             <stop offset="1" stopColor="#ffd58a" stopOpacity="0" />
@@ -113,15 +108,18 @@ export default function RoadTimeline() {
       </svg>
 
       <ol className="road__stops">
-        {events.map((ev, i) => (
-          <li key={ev.title} className="stop" style={{
+        {chapters.map((c, i) => (
+          <li key={c.title} className={`stop${i % 2 ? " stop--flip" : ""}`} style={{
             left: `${(SLOTS[i].x / W) * 100}%`, top: `${(SLOTS[i].y / H) * 100}%`, width: `${(SLOTS[i].w / W) * 100}%`,
-            "--tilt": `${i % 2 ? 2.5 : -2.5}deg`,
+            "--tilt": `${i % 2 ? 2 : -2}deg`,
           } as React.CSSProperties}>
-            <span className="stop__ch">Stop {["one", "two", "three", "four"][i]}</span>
-            <time>{ev.time ? `${ev.time} ${ev.period}` : "then"}</time>
-            <b>{ev.title}</b>
-            <span className="stop__n">{ev.note}</span>
+            <img className="stop__pic" src={c.photo} alt={`${wedding.partner1} and ${wedding.partner2}: ${c.title.toLowerCase()}`}
+              loading="lazy" decoding="async" style={{ objectPosition: c.pos }} />
+            <div className="stop__tx">
+              <span className="stop__ch">Chapter {["one", "two", "three", "four"][i]}</span>
+              <b>{c.title}</b>
+              <span className="stop__n">&ldquo;{c.text}&rdquo;</span>
+            </div>
           </li>
         ))}
       </ol>

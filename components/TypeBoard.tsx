@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-// Writes the invitation onto the blank easel board, letter by letter, as if by hand.
-// Each line keeps its full width reserved, so nothing shifts while it is typed.
+// Shows the invitation on the easel board as soon as the scene has loaded.
+// Each line keeps its full width reserved, so nothing shifts when it appears.
 
 type Line = { text: string; cls: string; speed: number };
 
@@ -16,29 +16,8 @@ export default function TypeBoard({ lines, start, onDone, label }: {
   const total = lines.reduce((n, l) => n + l.text.length, 0);
   const [count, setCount] = useState(0);
 
-  useEffect(() => {
-    if (!start) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setCount(total); return; }
-    let n = 0;
-    let t = 0;
-    const step = () => {
-      n += 1;
-      setCount(n);
-      if (n >= total) return;
-      // which line is the next letter on, and is it the first letter of that line?
-      let acc = 0;
-      for (const l of lines) {
-        if (n < acc + l.text.length) {
-          const pause = n === acc ? 420 : 0;
-          t = window.setTimeout(step, l.speed + pause);
-          return;
-        }
-        acc += l.text.length;
-      }
-    };
-    t = window.setTimeout(step, 500);
-    return () => clearTimeout(t);
-  }, [start, total, lines]);
+  // Show the whole board at once as soon as the scene is ready (no letter-by-letter typing)
+  useEffect(() => { if (start) setCount(total); }, [start, total]);
 
   const done = count >= total;
   useEffect(() => { if (done) onDone(); }, [done, onDone]);
