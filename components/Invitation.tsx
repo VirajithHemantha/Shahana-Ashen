@@ -28,7 +28,6 @@ const BOARD = [
   { text: wedding.partner1, cls: "board__n", speed: 130 },
   { text: "&", cls: "board__amp", speed: 120 },
   { text: wedding.partner2, cls: "board__n", speed: 130 },
-  { text: wedding.dateLong, cls: "board__date", speed: 60 },
 ];
 
 const parents = wedding.parents.filter((p) => p.names.trim());
@@ -174,7 +173,7 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
               <img ref={scene} className="scene__img" src="/media/wedding-board.webp" alt="" fetchPriority="high"
                 onLoad={() => setSceneReady(true)} />
               <TypeBoard lines={BOARD} start={sceneReady} onDone={boardWritten}
-                label={`${wedding.partner1} and ${wedding.partner2}, ${wedding.dateLong}`} />
+                label={`${wedding.partner1} and ${wedding.partner2}`} />
             </div>
           </div>
         </div>
@@ -197,6 +196,7 @@ export default function Invitation({ guest = "" }: { guest?: string }) {
             <span className="hero__amp">&amp;</span>
             <span className="hero__n hero__n--2">{wedding.partner2}</span>
           </h1>
+          <p className="hero__inv hero__date">{wedding.dateLong}</p>
         </div>
         <div className="hero__foot">
           <a className="hero__scroll" href="#letter" tabIndex={named ? 0 : -1} aria-hidden={!named}

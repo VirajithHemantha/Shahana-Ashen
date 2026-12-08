@@ -33,8 +33,8 @@ export const wedding = {
     "Together with our families, we joyfully invite you to celebrate our marriage. Please join us for the Poruwa ceremony and an evening of dinner, music and celebration by the sea in Colombo.",
 
   // Shown under the flip calendar
-  dateDay: "Thursday, 18 February 2027",
-  dateNote: "the Poruwa ceremony begins at 6.20 in the evening",
+  dateDay: "18th February 2027",
+  dateNote: "the Poruwa ceremony begins at 6.20 pm",
 
   // Our love story, told in chapters with a photo each (pictures live in public/media).
   // pos moves the crop of a photo inside its frame (CSS object-position).

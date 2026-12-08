@@ -175,6 +175,8 @@ p, h1, h2, h3 { margin: 0; }
 .hero__inv { margin-top: 12px; font: italic 400 18px/1.4 var(--serif); opacity: 0; transform: translateY(10px); }
 .hero__foot { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); text-align: center; pointer-events: none; opacity: 0; }
 .hero__date { font: 400 20px/1 var(--disp); letter-spacing: .32em; padding-left: .32em; color: var(--gold2); }
+.hero .hero__date { margin-top: 20px; font: 500 clamp(17px, 5vw, 22px)/1.2 var(--disp); letter-spacing: .26em; padding-left: .26em; color: #fff6ee; text-shadow: 0 0 6px rgba(40,22,30,.9), 0 2px 18px rgba(40,22,30,.9), 0 0 30px rgba(40,22,30,.6); }
+.intro.is-names .hero .hero__date { opacity: 1; }
 .hero__place { margin-top: 8px; font: italic 400 17px/1.4 var(--serif); }
 .hero__scroll { display: inline-block; pointer-events: auto; text-decoration: none; color: #fff6ee; font: 500 11px/1 var(--sans); letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; text-shadow: 0 2px 12px rgba(6,5,22,.85); }
 .intro:not(.is-names) .hero__scroll { pointer-events: none; }
