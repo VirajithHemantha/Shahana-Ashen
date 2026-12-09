@@ -1,8 +1,8 @@
-// RSVP receiver for the Zeinab & Ranil engagement site.
+// RSVP receiver for the Shahana & Ashen wedding site.
 // Paste this into Extensions > Apps Script of the RSVP spreadsheet, then deploy as a web app
 // (see google-apps-script/README.md).
 
-const SPREADSHEET_ID = "1ukfkiDbHBMr-myCboCcR1I3P00aD-txlVuuGBvVgaXs";
+const SPREADSHEET_ID = "1QdeB8ULbwg-WlMNG7QwBrnlWX0a0pUgkmgTaj4dMA-k";
 const SHEET_NAME = "RSVP";
 const HEADERS = ["Timestamp", "Name", "Attending", "Guests", "Invited As"];
 

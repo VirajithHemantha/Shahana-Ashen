@@ -52,7 +52,7 @@ export const wedding = {
 
   // Google Apps Script web app that saves RSVPs to the sheet (google-apps-script/Code.gs).
   // The RSVP_SCRIPT_URL environment variable overrides this.
-  rsvpScriptUrl: "https://script.google.com/macros/s/AKfycbzvHSXCh9NvnbWSJI6D8TTP366a4CVwVPmWbF1u5M0gEC-Y2ZHy6PdPqCUy46K5S8FBYA/exec",
+  rsvpScriptUrl: "https://script.google.com/macros/s/AKfycbxis1gioOw9j5dTsUV6C2-9LYQiXyu1QyZ4SsnHBHqvynizDHLAFXRR-WMmb39B4YUIaQ/exec",
 };
 
 export const coupleNames = `${wedding.partner1} & ${wedding.partner2}`;
