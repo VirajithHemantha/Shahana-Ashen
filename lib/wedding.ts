@@ -58,7 +58,7 @@ export const wedding = {
 export const coupleNames = `${wedding.partner1} & ${wedding.partner2}`;
 
 // Link-preview image for WhatsApp, Facebook, etc.
-export const ogImage = { url: "/assets/shahana-ashen-og.jpg", width: 1200, height: 630, alt: `${coupleNames} · ${wedding.eventName}` };
+export const ogImage = { url: "/assets/shahana-ashen-og-easel.jpg", width: 1200, height: 630, alt: `${coupleNames} · ${wedding.eventName}` };
 
 export const mapsLink =
   "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(wedding.venue.mapQuery);
