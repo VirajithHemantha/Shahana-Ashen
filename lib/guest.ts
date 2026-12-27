@@ -37,7 +37,7 @@ export function invitationMessage(name: string, link: string, couple: string): s
   return [
     `Dear ${name} ❤️`,
     "With joyful hearts, we warmly invite you to celebrate one of the most special days of our lives as we begin our journey together.",
-    "Please view our engagement invitation and all the event details through the link below 🌐:",
+    "Please view our wedding invitation and all the event details through the link below 🌐:",
     link,
     "Your presence would truly mean the world to us, and we would be honored to celebrate this beautiful moment together.",
     `With love,\n❤️ ${couple}`,
